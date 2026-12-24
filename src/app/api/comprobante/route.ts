@@ -4,7 +4,10 @@ import { writeFile, readFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { randomUUID } from "crypto";
 
-const UPLOAD_DIR = join(process.cwd(), "uploads", "comprobantes");
+// En producción COMPROBANTES_DIR apunta fuera de la app: el servidor standalone corre dentro de
+// .next/standalone, que se reemplaza en cada compilación y se llevaría los archivos subidos.
+const UPLOAD_DIR =
+  process.env.COMPROBANTES_DIR || join(process.cwd(), "uploads", "comprobantes");
 
 export async function POST(req: NextRequest) {
   const session = await auth();
