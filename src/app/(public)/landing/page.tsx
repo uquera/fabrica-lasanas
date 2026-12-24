@@ -36,6 +36,7 @@ export const metadata: Metadata = {
     "B2B alimentos Chile",
   ],
   metadataBase: new URL("https://donnaany.com"),
+  alternates: { canonical: "/landing" },
   openGraph: {
     title: "Doña Any | Fábrica y Distribución de Lasañas",
     description:
@@ -63,11 +64,11 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "FoodEstablishment",
-      "@id": "https://donnaany.com/#business",
+      "@id": "https://donnaany.com/landing#business",
       name: "Doña Any — Fábrica de Lasañas",
       description:
         "Fábrica chilena especializada en la elaboración y distribución de lasañas artesanales para el comercio B2B.",
-      url: "https://donnaany.com",
+      url: "https://donnaany.com/landing",
       telephone: "+56958315506",
       address: {
         "@type": "PostalAddress",
@@ -93,7 +94,7 @@ const jsonLd = {
       "@id": "https://donnaany.com/#website",
       url: "https://donnaany.com",
       name: "Doña Any",
-      publisher: { "@id": "https://donnaany.com/#business" },
+      publisher: { "@id": "https://donnaany.com/pos/tienda#local" },
       inLanguage: "es-CL",
     },
   ],
@@ -120,10 +121,10 @@ export default function LandingPage() {
         {/* Navbar */}
         <nav className="fixed top-0 left-0 right-0 z-50 border-b border-zinc-800/60 bg-[#0a0a0a]/85 backdrop-blur-md">
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
+            <Link href="/" className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.png" alt="Doña Any" className="h-9 w-auto" />
-            </div>
+              <img src="/logo.png" alt="Doña Any, inicio" className="h-9 w-auto" />
+            </Link>
             <div className="flex items-center gap-3">
               <a
                 href={WHATSAPP_URL}

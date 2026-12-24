@@ -23,6 +23,8 @@ export default auth((req) => {
   const isLandingPage = path === "/landing";
   // Landing pública de la campaña sándwich (exacto: /sanwich-leads sigue protegido)
   const isSanwichLanding = path === "/sanwich";
+  // Portada pública y archivos para buscadores
+  const isPortada = path === "/" || path === "/sitemap.xml" || path === "/robots.txt";
   const isApiAuth = path.startsWith("/api/auth");
   const isApiGuia = path.startsWith("/api/guia") || path.startsWith("/api/liquidacion") || path.startsWith("/api/comprobante");
   const isPortalPage = path === "/portal";
@@ -32,7 +34,7 @@ export default auth((req) => {
   if (isApiAuth || isApiGuia) return NextResponse.next();
 
   // Páginas de recuperación de contraseña y landings públicas (acceso sin login)
-  if (isAuthPage || isLandingPage || isSanwichLanding) return NextResponse.next();
+  if (isAuthPage || isLandingPage || isSanwichLanding || isPortada) return NextResponse.next();
 
   // Login page
   if (isLoginPage) {
