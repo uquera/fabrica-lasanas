@@ -1,20 +1,39 @@
-import { TIENDA_URL, pesos, type Club, type Local, type Plato } from "@/lib/pos-publico";
+import { Fragment } from "react";
+import { TIENDA_URL, pesos, type Categoria, type Club, type Local, type Plato } from "@/lib/pos-publico";
 
 const TITULO = "font-(family-name:--font-portada) text-3xl font-bold text-balance text-[#8b1e1e] md:text-4xl";
 
-export function Favoritos({ platos }: { platos: Plato[] }) {
+/** «lasañas, fetuchinis y canelones», cada una con enlace a su sección de la tienda. */
+function EnlacesCategorias({ categorias }: { categorias: Categoria[] }) {
+  return categorias.map((c, i) => (
+    <Fragment key={c.id}>
+      {i > 0 && (i === categorias.length - 1 ? " y " : ", ")}
+      <a href={`${TIENDA_URL}#cat-${c.id}`} className="font-semibold text-[#b94e1d] underline underline-offset-4 hover:no-underline">
+        {c.nombre.toLocaleLowerCase("es-CL")}
+      </a>
+    </Fragment>
+  ));
+}
+
+export function Favoritos({ platos, categorias }: { platos: Plato[]; categorias: Categoria[] }) {
   return (
     <section className="mx-auto max-w-6xl px-5 py-16 md:py-20">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className={TITULO}>Lo que más nos piden</h2>
-        <a href={TIENDA_URL} className="font-semibold text-[#b94e1d] underline-offset-4 hover:underline">Ver todo el menú</a>
+        <a href={TIENDA_URL} className="font-semibold text-[#b94e1d] underline-offset-4 hover:underline">Ver todos los platos</a>
       </div>
+      {categorias.length > 0 && (
+        <p className="mt-4 max-w-3xl text-lg text-[#6b3f3f]">
+          Somos un restaurante italiano de especialidad en Iquique. Preparamos <EnlacesCategorias categorias={categorias} /> con recetas
+          caseras. Pide online y retira en el local o recibe con delivery.
+        </p>
+      )}
       <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
         {platos.map((p) => (
           <li key={p.id}>
             <a href={`${TIENDA_URL}?p=${encodeURIComponent(p.id)}`} className="group block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.foto} alt="" loading="lazy" width={443} height={443} className="aspect-square w-full rounded-2xl object-cover" />
+              <img src={p.foto} alt={p.nombre} loading="lazy" width={443} height={443} className="aspect-square w-full rounded-2xl object-cover" />
               <h3 className="mt-3 font-bold leading-snug group-hover:underline">{p.nombre}</h3>
               <p className="mt-0.5 font-semibold text-[#8b1e1e]">{pesos(p.precio)}</p>
             </a>

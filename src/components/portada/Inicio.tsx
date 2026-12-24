@@ -39,7 +39,7 @@ export function Hero({ local, whatsapp }: { local: Local; whatsapp: string }) {
       <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-8 lg:py-28">
         <div className="max-w-lg">
           <h1 className="font-(family-name:--font-portada) text-[2.5rem] font-bold leading-[1.08] text-balance md:text-6xl">
-            Lasañas y pastas a domicilio en Iquique
+            Restaurante de lasañas y pastas en Iquique
           </h1>
           <p className="mt-4 text-lg text-[#f0dccb]">Recetas caseras, hechas con molto amore.</p>
           <div className="mt-7 flex flex-wrap gap-3">

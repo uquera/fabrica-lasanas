@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Doña Any | Fábrica y Distribución de Lasañas en Chile",
+  title: { absolute: "Lasañas para negocios en Iquique | Fábrica Doña Any" },
   description:
     "Doña Any es una fábrica chilena especializada en la elaboración y distribución de lasañas artesanales para supermercados, restaurantes y negocios. Calidad, frescura y entrega directa a tu local.",
   keywords: [

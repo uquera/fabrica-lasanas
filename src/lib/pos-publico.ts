@@ -3,6 +3,8 @@
 
 export const POS_URL = "https://donnaany.com/pos";
 export const TIENDA_URL = "/pos/tienda";
+/** Identificador del restaurante en los datos estructurados: el mismo que publica la tienda. */
+export const LOCAL_ID = `${POS_URL}/tienda#local`;
 
 /** Cada cuánto se refresca la portada (segundos). */
 const REVALIDAR = 300;
@@ -20,16 +22,25 @@ const MAS_PEDIDOS = [
   "cmvh7l4jh0004ky7u5n8wljhf", // Milanesa Pollo Napolitana
 ];
 
+/** Especialidades que se enlazan desde la portada, en orden. El id se lee del POS. */
+const ESPECIALIDADES = ["Lasañas", "Fetuchinis", "Raviolis", "Ñoquis", "Canelones"];
+
+export type Categoria = { id: string; nombre: string };
 export type Plato = { id: string; nombre: string; descripcion: string | null; precio: number; foto: string };
 export type PromoEnvio = { nombre: string; tarifa: number; radioKm: number; dias: string };
-export type Local = { telefono: string; direccion: string; horario: string[]; instagram: string; facebook: string };
+export type Local = { telefono: string; direccion: string; horario: string[]; instagram: string; facebook: string; ficha: LocalLd };
 export type Club = { titulo: string; diasRestantes: number; premios: { puesto: number; premio: string }[] };
 
 type ProductoPos = { id: string; name: string; description: string | null; price: number; imageUrl: string | null };
-type MenuPos = { categories: { products: ProductoPos[] }[]; featured: ProductoPos[] };
+type MenuPos = { categories: { id: string; name: string; showOnStore?: boolean; products: ProductoPos[] }[]; featured: ProductoPos[] };
 type HorarioLd = { dayOfWeek: string; opens: string; closes: string };
 type LocalLd = {
+  name?: string;
+  url?: string;
+  image?: string[];
   telephone?: string;
+  priceRange?: string;
+  hasMenu?: string;
   address?: { streetAddress?: string };
   sameAs?: string[];
   openingHoursSpecification?: HorarioLd[];
@@ -41,6 +52,7 @@ const LOCAL_BASE: Local = {
   horario: [],
   instagram: "https://instagram.com/donna.any",
   facebook: "https://www.facebook.com/Do%C3%B1a-Any-103297571480638",
+  ficha: {},
 };
 
 async function pedir(ruta: string): Promise<Response> {
@@ -63,6 +75,14 @@ export function elegirPlatos(menu: MenuPos, cuantos = 4): Plato[] {
   return lista.slice(0, cuantos).map((p) => ({
     id: p.id, nombre: p.name, descripcion: p.description, precio: p.price, foto: urlFoto(p.imageUrl as string),
   }));
+}
+
+/** Especialidades que existen hoy en la tienda y tienen platos. */
+export function elegirCategorias(menu: MenuPos): Categoria[] {
+  return ESPECIALIDADES.flatMap((nombre) => {
+    const c = menu.categories.find((x) => x.name.trim() === nombre && x.showOnStore !== false && x.products.length > 0);
+    return c ? [{ id: c.id, nombre }] : [];
+  });
 }
 
 const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
@@ -112,6 +132,33 @@ export function leerLocal(html: string): Local {
     horario: textoHorario(ld.openingHoursSpecification ?? []),
     instagram: red("instagram") ?? LOCAL_BASE.instagram,
     facebook: red("facebook") ?? LOCAL_BASE.facebook,
+    ficha: ld,
+  };
+}
+
+/** Ficha schema.org del restaurante, con los datos del POS y los fijos solo si el POS no los entrega. */
+export function fichaRestaurante(local: Local) {
+  const { ficha } = local;
+  return {
+    "@type": "Restaurant",
+    "@id": LOCAL_ID,
+    name: ficha.name ?? "Doña Any",
+    url: ficha.url ?? `${POS_URL}/tienda`,
+    image: ficha.image ?? ["https://donnaany.com/portada/og.jpg"],
+    telephone: local.telefono,
+    priceRange: ficha.priceRange ?? "$$",
+    servesCuisine: ["Italiana", "Lasañas", "Pastas"],
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: local.direccion,
+      addressLocality: "Iquique",
+      addressRegion: "Tarapacá",
+      addressCountry: "CL",
+    },
+    hasMenu: ficha.hasMenu ?? `${POS_URL}/carta`,
+    sameAs: [local.instagram, local.facebook],
+    // Sin valor (el POS no respondió al compilar), JSON.stringify omite el campo.
+    openingHoursSpecification: ficha.openingHoursSpecification,
   };
 }
 
@@ -156,12 +203,15 @@ export async function cargarPortada() {
       throw e;
     }
   };
-  const [platos, tienda, club] = await Promise.all([
-    seguro(async () => elegirPlatos((await (await pedir("/api/public/menu")).json()) as MenuPos), []),
+  const [carta, tienda, club] = await Promise.all([
+    seguro(async () => {
+      const menu = (await (await pedir("/api/public/menu")).json()) as MenuPos;
+      return { platos: elegirPlatos(menu), categorias: elegirCategorias(menu) };
+    }, { platos: [], categorias: [] }),
     seguro(cargarTienda, { local: LOCAL_BASE, promo: null }),
     seguro(cargarClub, null),
   ]);
-  return { platos, club, ...tienda };
+  return { ...carta, club, ...tienda };
 }
 
 export const pesos = (n: number) => `$${Math.round(n).toLocaleString("es-CL")}`;
