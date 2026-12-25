@@ -78,16 +78,6 @@ const jsonLd = {
       servesCuisine: "Italiana",
       priceRange: "$$",
       openingHours: "Mo-Fr 08:00-18:00",
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Catálogo de Lasañas",
-        itemListElement: [
-          { "@type": "Offer", itemOffered: { "@type": "Product", name: "Lasaña Individual Tradicional" } },
-          { "@type": "Offer", itemOffered: { "@type": "Product", name: "Lasaña de Carne" } },
-          { "@type": "Offer", itemOffered: { "@type": "Product", name: "Lasaña Vegetariana" } },
-          { "@type": "Offer", itemOffered: { "@type": "Product", name: "Lasaña de Pollo" } },
-        ],
-      },
     },
     {
       "@type": "WebSite",
